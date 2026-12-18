@@ -1,0 +1,11 @@
+# ruff config for arena/: copied ARENA code plus exercise stubs you fill in. Lint autofixes would
+# delete imports the stubs don't use *yet*, so only syntax errors are reported here (ruff always
+# reports them) and formatting stays on. src/ uses the stricter config in ../pyproject.toml.
+extend = "../pyproject.toml"
+
+[lint]
+select = []
+
+[format]
+# Match ARENA's style (it wraps markdown in r'''...''' in places), keeping diffs vs upstream small.
+quote-style = "preserve"

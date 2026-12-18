@@ -1,0 +1,138 @@
+[project]
+name = "ai-safety-upskilling"
+version = "0.0.1"
+description = "Personal AI safety upskilling: ARENA exercises and beyond."
+authors = [
+    {name = "Yannick Merkli"}
+]
+readme = "README.md"
+requires-python = ">=3.12"
+# Core deps shared by everything. Chapter-specific deps live in extras below
+# (`uv sync --all-extras`, or e.g. `uv sync --extra interp`). Version pins follow
+# ARENA_materials/requirements.txt.
+dependencies = [
+    "torch>=2.11,<2.16",
+    "torchvision",
+    "numpy",
+    "einops",
+    "jaxtyping",
+    "plotly",
+    "anywidget",  # plotly>=6 go.FigureWidget needs it
+    "matplotlib",
+    "tqdm",
+    "rich",
+    "tabulate",
+    "pyyaml",
+    "python-dotenv",
+    "ipykernel",
+    "ipywidgets>=8",
+    "pytest",
+    "datasets",
+    "huggingface_hub",
+    "eindex-callum @ git+https://github.com/ARENA-education/eindex.git",
+    # Live training curves (chapter 0, 1.1, chapter 2)
+    "liveplot @ git+https://github.com/ARENA-education/liveplot.git@v0.2.0",
+    # ARENA's shared helpers (plotting, testing utils). Pinned to the same commit as the
+    # local ARENA_materials/ reference clone (install.sh reads the commit from here).
+    "arena-lib @ git+https://github.com/ARENA-education/ARENA_materials@855a187321e92fc31b9930b16209981805519fb4",
+]
+
+[project.scripts]
+arena-pick = "aisafety.arena:main"
+
+[project.optional-dependencies]
+# ARENA chapter 0: [0.2] CNNs, [0.3] Optimization
+fundamentals = [
+    "torchinfo",
+    "pillow",
+    "scikit-learn",
+    "wandb",
+]
+# ARENA chapter 1: [1.1] Transformer from scratch, [1.2] Intro to mech interp
+interp = [
+    "transformer_lens>=4.5,<4.6",
+    "transformers>=5.9,<6",
+    "circuitsvis>=1.43.3,<1.44",
+]
+# ARENA chapter 2: [2.1] Intro to RL, [2.2.1] DQN, [2.3] PPO, [2.4.1] RLHF
+rl = [
+    "gymnasium[atari,other]>=1.2,<2",
+    "ale-py>=0.10",
+    "pygame",
+    "mujoco",
+    "envpool==1.2.5",
+    "mujoco-warp>=4.1,<4.2",
+    "flashrl==1.0.0",
+    "glfw",
+    "imageio",
+    "imageio-ffmpeg",
+    "opencv-python",
+    "pillow",
+    "torchinfo",
+    "wandb",
+    "transformers>=5.9,<6",
+    "tokenizers",
+    "peft",
+    "liger-kernel; sys_platform == 'linux'",  # [2.4.1] optional fused kernels (part4_rlhf/liger.py)
+]
+# ARENA chapter 3: [3.1] Intro to evals .. [3.4] LLM agents. Needs OPENROUTER_API_KEY in .env.
+evals = [
+    "openai>=3.4,<4",
+    "anthropic>=0.42.0",
+    "inspect_ai",
+    "httpx",
+    "pydantic",
+    "wikipedia",
+]
+
+[dependency-groups]
+dev = [
+    "mypy",
+    "pre-commit",
+    "ruff",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aisafety"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["ARENA_materials"]
+
+[tool.ruff.lint]
+# Explicit so newer ruff versions (local) and the pinned pre-commit hook agree.
+select = ["E4", "E7", "E9", "F", "I"]
+ignore = ["E731", "E741", "F722"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["aisafety"]
+
+# Strict typing for the reusable library code only (src/). Exercise code in arena/ is not
+# type-checked by mypy; see the pre-commit hook.
+[tool.mypy]
+check_untyped_defs = true
+no_implicit_optional = true
+warn_unused_configs = true
+warn_redundant_casts = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+
+[tool.pytest.ini_options]
+testpaths = ["src/tests"]
+
+[tool.typos]
+default.check-file = true
+default.check-filename = true
+default.extend-ignore-identifiers-re = []
+files.extend-exclude = [
+    "*.ipynb",  # Notebook cells are assigned a hash.
+    "ARENA_materials",
+    "arena",  # upstream ARENA code: misspelled param names, Latin species names, country codes
+]
